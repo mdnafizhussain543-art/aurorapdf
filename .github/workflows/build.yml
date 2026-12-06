@@ -34,8 +34,32 @@ jobs:
       - name: Build debug APK
         run: ./gradlew assembleDebug
 
-      - name: Upload APK
+      - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: AuroraPDF-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      # v1.1: the release APK is signed with the release keystore so Google
+      # Play Protect no longer warns about it. The keystore lives only in
+      # GitHub Secrets — it is never committed to the repo.
+      - name: Check release signing secrets
+        run: |
+          if [ -z "${{ secrets.KEYSTORE_BASE64 }}" ]; then
+            echo "::error::Missing GitHub secret KEYSTORE_BASE64 (and KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD). Add them in Settings > Secrets and variables > Actions before the signed v1.1 build can run."
+            exit 1
+          fi
+
+      - name: Build signed release APK
+        run: ./gradlew assembleRelease
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AuroraPDF-release-apk-v1.1
+          path: app/build/outputs/apk/release/app-release.apk
