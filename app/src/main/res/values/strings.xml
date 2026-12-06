@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AuroraPDF</string>
+    <string name="tagline">Your files, glowing clean — offline.</string>
+    <string name="offline_badge">100% offline • No account • No ads</string>
+    <string name="privacy_note">Your files never leave your phone.</string>
+
+    <string name="merge_pdf">Merge PDF</string>
+    <string name="merge_pdf_desc">Join several PDFs into one, in the order you pick.</string>
+    <string name="compress_pdf">Compress PDF</string>
+    <string name="compress_pdf_desc">Shrink a PDF so it fits an upload limit.</string>
+    <string name="image_to_pdf">Image to PDF</string>
+    <string name="image_to_pdf_desc">Turn photos into a single PDF document.</string>
+    <string name="compress_image">Compress Image</string>
+    <string name="compress_image_desc">Shrink a photo to an exact size, like under 200 KB.</string>
+    <string name="resize_image">Resize Image</string>
+    <string name="resize_image_desc">Change an image’s width and height.</string>
+    <string name="bangla_tools">Bangla Tools</string>
+    <string name="bangla_tools_desc">Roman Bangla (Avro) → বাংলা, and Bijoy → Unicode.</string>
+    <string name="bangla_hint">Type Roman Bangla here… e.g. ami bangla likhi</string>
+    <string name="convert_avro">Convert Avro → বাংলা</string>
+    <string name="convert_bijoy">Convert Bijoy → Unicode</string>
+    <string name="copy_result">Copy result</string>
+    <string name="copied">Copied</string>
+
+    <string name="pick_files">Pick files</string>
+    <string name="no_file_picked">No file picked yet.</string>
+    <string name="pick_a_file_first">Pick a file first.</string>
+    <string name="target_size_kb">Target size (KB)</string>
+    <string name="width_hint">Width (px)</string>
+    <string name="height_hint">Height (px)</string>
+    <string name="run_tool">Run</string>
+    <string name="working">Working…</string>
+    <string name="done_size">Done! Output is about %1$d KB. Choose where to save it.</string>
+    <string name="saved">Saved!</string>
+    <string name="failed">Something went wrong: %1$s</string>
+</resources>

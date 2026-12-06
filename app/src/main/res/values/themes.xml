@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AuroraPDF" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/aurora_teal</item>
+        <item name="colorPrimaryVariant">@color/aurora_deep</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/aurora_violet</item>
+        <item name="android:statusBarColor">@color/aurora_night</item>
+        <item name="android:windowBackground">@color/aurora_night</item>
+    </style>
+</resources>
