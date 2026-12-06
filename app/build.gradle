@@ -11,8 +11,29 @@ android {
         applicationId = "com.aurorapdf.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
+    }
+
+    // v1.1: release signing (Play Protect fix). The keystore is NOT in the
+    // repo — GitHub Actions decodes it from the KEYSTORE_BASE64 secret
+    // (see .github/workflows/build.yml). Locally, set the same four
+    // environment variables to build a signed release APK.
+    // Keystore type is PKCS12 (generated with openssl, RSA 2048).
+    signingConfigs {
+        release {
+            def keystoreBase64 = System.getenv("KEYSTORE_BASE64")
+            if (keystoreBase64 != null && !keystoreBase64.trim().isEmpty()) {
+                def keystoreFile = new File(buildDir, "aurora-release.keystore")
+                keystoreFile.parentFile.mkdirs()
+                keystoreFile.bytes = keystoreBase64.decodeBase64()
+                storeFile = keystoreFile
+                storeType = "PKCS12"
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -22,6 +43,13 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // Only sign when the keystore secret is present; otherwise the
+            // release build stays unsigned (and CI fails on the secrets
+            // check step instead of shipping an unsigned "release" APK).
+            if (System.getenv("KEYSTORE_BASE64") != null &&
+                !System.getenv("KEYSTORE_BASE64").trim().isEmpty()) {
+                signingConfig = signingConfigs.release
+            }
         }
     }
 

@@ -8,4 +8,10 @@
         <item name="android:statusBarColor">@color/aurora_night</item>
         <item name="android:windowBackground">@color/aurora_night</item>
     </style>
+
+    <!-- v1.1: donate popup window animations (scale + fade). -->
+    <style name="DonatePopupAnimation" parent="@android:style/Animation.Dialog">
+        <item name="android:windowEnterAnimation">@anim/donate_popup_in</item>
+        <item name="android:windowExitAnimation">@anim/donate_popup_out</item>
+    </style>
 </resources>

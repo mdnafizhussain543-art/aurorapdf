@@ -1,21 +1,29 @@
 package com.aurorapdf.app
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.InputStream
 
 /**
  * One screen that serves all five tools. The mode comes from the intent,
  * files are picked with the Storage Access Framework, and the result is
  * saved with the system file picker — nothing is uploaded anywhere.
+ *
+ * v1.1: shows a preview of the picked file, a GREEN Run button, and a LARGE
+ * result preview below Run, inside the app.
  */
 class ToolActivity : AppCompatActivity() {
 
@@ -33,6 +41,10 @@ class ToolActivity : AppCompatActivity() {
     private var outputBytes: ByteArray? = null
     private var outputName: String = "aurora-output"
     private var outputMime: String = "application/pdf"
+    private var previewBitmap: Bitmap? = null
+    private var resultBitmap: Bitmap? = null
+
+    private fun isPdfMode() = mode == MODE_MERGE_PDF || mode == MODE_COMPRESS_PDF
 
     private val pickMultiple = registerForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments()
@@ -41,6 +53,8 @@ class ToolActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.fileListText).text =
             if (uris.isEmpty()) getString(R.string.no_file_picked)
             else uris.joinToString("\n") { it.lastPathSegment ?: it.toString() }
+        clearResult()
+        showPickedPreview()
     }
 
     private val pickSingle = registerForActivityResult(
@@ -49,6 +63,8 @@ class ToolActivity : AppCompatActivity() {
         pickedUris = if (uri == null) emptyList() else listOf(uri)
         findViewById<TextView>(R.id.fileListText).text =
             uri?.lastPathSegment ?: getString(R.string.no_file_picked)
+        clearResult()
+        showPickedPreview()
     }
 
     // "*/*" so both PDF and JPEG results can be saved from the same launcher.
@@ -94,6 +110,129 @@ class ToolActivity : AppCompatActivity() {
         }
 
         findViewById<Button>(R.id.runButton).setOnClickListener { runTool() }
+
+        findViewById<Button>(R.id.saveButton).setOnClickListener {
+            if (outputBytes != null) saveFile.launch(outputName)
+        }
+    }
+
+    override fun onDestroy() {
+        previewBitmap?.recycle()
+        resultBitmap?.recycle()
+        super.onDestroy()
+    }
+
+    /** Preview of the picked file: first image, or the first page of a PDF. */
+    private fun showPickedPreview() {
+        val preview = findViewById<ImageView>(R.id.previewImage)
+        val info = findViewById<TextView>(R.id.previewInfo)
+        if (pickedUris.isEmpty()) {
+            preview.visibility = View.GONE
+            info.visibility = View.GONE
+            return
+        }
+        Thread {
+            try {
+                val uri = pickedUris[0]
+                val name = uri.lastPathSegment ?: ""
+                val extra = if (pickedUris.size > 1) "  +${pickedUris.size - 1} more" else ""
+                val bitmap: Bitmap?
+                var pageCount = 0
+                if (isPdfMode()) {
+                    val pages = contentResolver.openInputStream(uri)?.use {
+                        PdfUtils.renderPages(it, 0.9f)
+                    } ?: emptyList()
+                    pageCount = pages.size
+                    bitmap = pages.firstOrNull()
+                    pages.drop(1).forEach { it.recycle() }
+                } else {
+                    bitmap = contentResolver.openInputStream(uri)?.use {
+                        decodeSampled(it, 1200)
+                    }
+                }
+                val infoText = if (isPdfMode() && pageCount > 0) {
+                    "$name • $pageCount pages$extra"
+                } else {
+                    "$name$extra"
+                }
+                runOnUiThread {
+                    previewBitmap?.recycle()
+                    previewBitmap = bitmap
+                    if (bitmap != null) {
+                        preview.setImageBitmap(bitmap)
+                        preview.visibility = View.VISIBLE
+                    } else {
+                        preview.visibility = View.GONE
+                    }
+                    info.text = infoText
+                    info.visibility = View.VISIBLE
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    preview.visibility = View.GONE
+                    info.visibility = View.GONE
+                }
+            }
+        }.start()
+    }
+
+    /** Decode an image stream scaled down so the preview stays light. */
+    private fun decodeSampled(input: InputStream, maxSide: Int): Bitmap? {
+        val bytes = input.readBytes()
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        var sample = 1
+        val maxDim = maxOf(bounds.outWidth, bounds.outHeight)
+        while (maxDim / sample > maxSide) sample *= 2
+        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+    }
+
+    /** First page of a PDF result, or the image result itself, as a bitmap. */
+    private fun resultBitmap(bytes: ByteArray, isPdf: Boolean): Bitmap? {
+        return if (isPdf) {
+            val pages = PdfUtils.renderPages(ByteArrayInputStream(bytes), 1.0f)
+            val first = pages.firstOrNull()
+            pages.drop(1).forEach { it.recycle() }
+            first
+        } else {
+            decodeSampled(ByteArrayInputStream(bytes), 1400)
+        }
+    }
+
+    /** LARGE result preview below Run, inside the app. */
+    private fun showResultPreview(bytes: ByteArray, isPdf: Boolean) {
+        val preview = findViewById<ImageView>(R.id.resultPreview)
+        val info = findViewById<TextView>(R.id.resultInfo)
+        val save = findViewById<Button>(R.id.saveButton)
+        Thread {
+            val bitmap = try {
+                resultBitmap(bytes, isPdf)
+            } catch (e: Exception) {
+                null
+            }
+            runOnUiThread {
+                resultBitmap?.recycle()
+                resultBitmap = bitmap
+                if (bitmap != null) {
+                    preview.setImageBitmap(bitmap)
+                    preview.visibility = View.VISIBLE
+                } else {
+                    preview.visibility = View.GONE
+                }
+                info.visibility = View.VISIBLE
+                save.visibility = View.VISIBLE
+            }
+        }.start()
+    }
+
+    private fun clearResult() {
+        outputBytes = null
+        resultBitmap?.recycle()
+        resultBitmap = null
+        findViewById<ImageView>(R.id.resultPreview).visibility = View.GONE
+        findViewById<TextView>(R.id.resultInfo).visibility = View.GONE
+        findViewById<Button>(R.id.saveButton).visibility = View.GONE
     }
 
     private fun runTool() {
@@ -101,6 +240,7 @@ class ToolActivity : AppCompatActivity() {
             Toast.makeText(this, getString(R.string.pick_a_file_first), Toast.LENGTH_SHORT).show()
             return
         }
+        clearResult()
         val status = findViewById<TextView>(R.id.statusText)
         status.text = getString(R.string.working)
         Thread {
@@ -153,9 +293,10 @@ class ToolActivity : AppCompatActivity() {
                 outputBytes = result.first
                 outputName = result.second
                 outputMime = if (outputName.endsWith(".pdf")) "application/pdf" else "image/jpeg"
+                val isPdf = outputName.endsWith(".pdf")
                 runOnUiThread {
                     status.text = getString(R.string.done_size, result.first.size / 1024)
-                    saveFile.launch(outputName)
+                    showResultPreview(result.first, isPdf)
                 }
             } catch (e: Exception) {
                 runOnUiThread {

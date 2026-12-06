@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.1: soft teal glow that pulses across the dark background on each tap. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:centerX="0.5"
+        android:centerY="0.38"
+        android:endColor="#00000000"
+        android:gradientRadius="300dp"
+        android:startColor="#4014B8A6"
+        android:type="radial" />
+</shape>

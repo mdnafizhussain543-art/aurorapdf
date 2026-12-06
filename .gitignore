@@ -8,3 +8,7 @@
 *.apk
 *.aab
 app/build/
+# v1.1: release keystore must NEVER be committed — it lives only in
+# ~/workspace/aurorapdf-release-secrets/ and in GitHub Secrets.
+*.keystore
+*.jks

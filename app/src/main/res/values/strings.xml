@@ -3,7 +3,7 @@
     <string name="app_name">AuroraPDF</string>
     <string name="tagline">Your files, glowing clean — offline.</string>
     <string name="offline_badge">100% offline • No account • No ads</string>
-    <string name="privacy_note">Your files never leave your phone.</string>
+    <string name="created_by">Created by Nafiz</string>
 
     <string name="merge_pdf">Merge PDF</string>
     <string name="merge_pdf_desc">Join several PDFs into one, in the order you pick.</string>
@@ -31,7 +31,16 @@
     <string name="height_hint">Height (px)</string>
     <string name="run_tool">Run</string>
     <string name="working">Working…</string>
-    <string name="done_size">Done! Output is about %1$d KB. Choose where to save it.</string>
+    <string name="done_size">Done! Output is about %1$d KB.</string>
     <string name="saved">Saved!</string>
     <string name="failed">Something went wrong: %1$s</string>
+    <string name="save_result">Save result</string>
+    <string name="result_hint">Result preview — tap “Save result” to keep it.</string>
+    <string name="preview_desc">Selected file preview</string>
+    <string name="result_desc">Result preview</string>
+
+    <string name="donate_title">Please Donate</string>
+    <string name="donate_message">AuroraPDF is free, offline and ad-free. If it helps you, a small donation means a lot — thank you so much!</string>
+    <string name="donate_number">bKash: 01905539483</string>
+    <string name="donate_close">Close</string>
 </resources>

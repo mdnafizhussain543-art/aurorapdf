@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- v1.1: Bangla Tools card — amber, cinematic pill shape. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <gradient
         android:angle="135"
-        android:endColor="#7C3AED"
-        android:startColor="#0E7C7B"
+        android:endColor="@color/tool_bangla_dark"
+        android:startColor="@color/tool_bangla"
         android:type="linear" />
-    <corners android:radius="16dp" />
+    <corners android:radius="40dp" />
 </shape>

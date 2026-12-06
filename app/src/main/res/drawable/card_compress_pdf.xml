@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.1: Compress PDF card — teal, cinematic pill shape. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="135"
+        android:endColor="@color/tool_compress_pdf_dark"
+        android:startColor="@color/tool_compress_pdf"
+        android:type="linear" />
+    <corners android:radius="40dp" />
+</shape>

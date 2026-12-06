@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.1: donate popup — "Please Donate" + polite request + ONLY his bKash QR.
+     The QR drawable is his real bKash QR (01905539483); never replace it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/dialog_bg"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/donate_title"
+        android:textColor="#111827"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:text="@string/donate_message"
+        android:textColor="#4B5563"
+        android:textSize="15sp" />
+
+    <ImageView
+        android:layout_width="230dp"
+        android:layout_height="230dp"
+        android:layout_marginTop="16dp"
+        android:contentDescription="@string/donate_title"
+        android:scaleType="fitCenter"
+        android:src="@drawable/donate_qr" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/donate_number"
+        android:textColor="#6B7280"
+        android:textSize="14sp" />
+
+    <Button
+        android:id="@+id/donateCloseButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/run_button_bg"
+        android:text="@string/donate_close"
+        android:textColor="@color/white"
+        android:textStyle="bold" />
+
+</LinearLayout>
