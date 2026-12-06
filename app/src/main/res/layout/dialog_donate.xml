@@ -27,12 +27,12 @@
         android:textSize="15sp" />
 
     <ImageView
+        android:id="@+id/donateQrImage"
         android:layout_width="230dp"
         android:layout_height="230dp"
         android:layout_marginTop="16dp"
         android:contentDescription="@string/donate_title"
-        android:scaleType="fitCenter"
-        android:src="@drawable/donate_qr" />
+        android:scaleType="fitCenter" />
 
     <TextView
         android:layout_width="wrap_content"

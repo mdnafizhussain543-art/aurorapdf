@@ -2,13 +2,16 @@ package com.aurorapdf.app
 
 import android.app.Dialog
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.util.Base64
 import android.view.MotionEvent
 import android.view.View
 import android.view.Window
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -84,7 +87,14 @@ class MainActivity : AppCompatActivity() {
         }.start()
     }
 
-    /** Animated donate popup (scale + fade): "Please Donate" + his real bKash QR. */
+    /** Animated donate popup (scale + fade): "Please Donate" + his real bKash QR.
+     *
+     * The QR is loaded from res/raw/donate_qr_b64.txt — a base64 copy of the
+     * exact file app/src/main/res/drawable/donate_qr.jpg (his real bKash QR,
+     * 01905539483, byte-identical). The GitHub connector cannot push binary
+     * files, so the .jpg is not in the repo yet; the base64 copy keeps the
+     * build working until it is uploaded. Never use a generated/sample QR.
+     */
     private fun showDonatePopup() {
         val dialog = Dialog(this)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
@@ -94,6 +104,16 @@ class MainActivity : AppCompatActivity() {
         val attrs = dialog.window?.attributes
         attrs?.windowAnimations = R.style.DonatePopupAnimation
         dialog.window?.attributes = attrs
+        try {
+            val base64 = resources.openRawResource(R.raw.donate_qr_b64)
+                .bufferedReader().readText()
+            val qrBytes = Base64.decode(base64, Base64.DEFAULT)
+            val qrBitmap = BitmapFactory.decodeByteArray(qrBytes, 0, qrBytes.size)
+            dialog.findViewById<ImageView>(R.id.donateQrImage).setImageBitmap(qrBitmap)
+        } catch (e: Exception) {
+            // If the QR cannot be decoded, the popup still opens with the
+            // title and message; the image area stays blank.
+        }
         dialog.findViewById<Button>(R.id.donateCloseButton).setOnClickListener {
             dialog.dismiss()
         }
