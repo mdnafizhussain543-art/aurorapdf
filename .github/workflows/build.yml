@@ -50,8 +50,26 @@ jobs:
             exit 1
           fi
 
+      # v1.1 diagnostic (2026-12-07): runs #15/#16 failed at signing with
+      # "Failed to read key ... null" even though the local keystore reads
+      # fine with keytool/Java. This step checks what the RUNNER actually
+      # received, printing only lengths and fingerprints — never values.
+      - name: Verify release keystore (diagnostic)
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > /tmp/diag-release.keystore
+          echo "decoded keystore bytes: $(wc -c < /tmp/diag-release.keystore) (expect 2752)"
+          keytool -list -keystore /tmp/diag-release.keystore -storetype PKCS12 -storepass "$KEYSTORE_PASSWORD"
+          echo "KEY_ALIAS length: ${#KEY_ALIAS} (expect 6)"
+          echo "KEYSTORE_PASSWORD length: ${#KEYSTORE_PASSWORD} (expect 32)"
+          echo "KEY_PASSWORD length: ${#KEY_PASSWORD} (expect 32)"
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
       - name: Build signed release APK
-        run: ./gradlew assembleRelease
+        run: ./gradlew assembleRelease --stacktrace
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
